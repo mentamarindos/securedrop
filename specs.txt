@@ -1,0 +1,556 @@
+# SecretDrop
+
+> Securely share sensitive text and files through encrypted, self-destructing links.
+
+---
+
+# Goals
+
+- Simple UI
+- Zero-knowledge architecture
+- Fast sharing
+- Secure by default
+- Recruiter-friendly portfolio project
+
+---
+
+# Tech Stack
+
+## Backend
+
+- Laravel
+- PostgreSQL
+- Redis
+- Laravel Queues
+- Laravel Scheduler
+- Laravel Cloud
+
+## Frontend
+
+- Livewire or Vue
+- Tailwind CSS
+- Alpine.js
+
+## Storage
+
+- Laravel Filesystem
+- Local
+- S3-compatible storage
+
+---
+
+# MVP
+
+## Authentication
+
+- Register
+- Login
+- Forgot Password
+- Email Verification
+
+---
+
+## Secret Types
+
+- Text
+- File
+
+---
+
+## Create Secret
+
+Fields
+
+- Title (optional)
+- Secret
+- Password (optional)
+- Expiration
+- Maximum Views
+- Burn After Read
+- Burn After Download (files)
+
+Returns
+
+- Share URL
+
+Example
+
+```
+https://secretdrop.app/s/8Fas93#encryptionKey
+```
+
+---
+
+## View Secret
+
+- Validate URL
+- Validate expiration
+- Validate remaining views
+- Validate password (if required)
+- Decrypt in browser
+- Show content
+
+---
+
+## Delete Secret
+
+- Manual delete
+- Automatic expiration
+- Delete after max views reached
+
+---
+
+# Security
+
+## Client-side Encryption
+
+Browser generates
+
+- Random AES-256 key
+
+Browser encrypts
+
+- Text
+- Files
+
+Only encrypted data reaches Laravel.
+
+---
+
+## URL Structure
+
+Server receives
+
+```
+https://app.com/s/abc123
+```
+
+Browser keeps
+
+```
+#encryptionKey
+```
+
+Fragment is never sent to the server.
+
+---
+
+## Password Protection
+
+Optional second layer.
+
+Password derives another encryption key.
+
+---
+
+## Secure Random IDs
+
+Examples
+
+```
+5sj39QasLk0d
+```
+
+Never sequential IDs.
+
+---
+
+## Signed Downloads
+
+Temporary signed URLs for encrypted files.
+
+---
+
+## Rate Limiting
+
+Limit
+
+- Secret creation
+- Secret viewing
+- Password attempts
+- API usage
+
+---
+
+## Audit Log
+
+Store
+
+- Created
+- Viewed
+- Downloaded
+- Deleted
+- Expired
+- Failed password attempts
+
+---
+
+# File Upload
+
+Features
+
+- Drag & Drop
+- Progress Bar
+- Chunk Uploads
+- Resume Upload
+- Multiple Files
+
+Limits
+
+- Configurable
+
+---
+
+# Dashboard
+
+## Overview
+
+Cards
+
+- Active Secrets
+- Expired
+- Downloads
+- Views
+
+---
+
+## Secret List
+
+Columns
+
+- Title
+- Type
+- Created
+- Expiration
+- Remaining Views
+- Status
+
+Actions
+
+- Copy Link
+- QR Code
+- Delete
+- Revoke
+
+---
+
+# Expiration Options
+
+- 10 Minutes
+- 1 Hour
+- 24 Hours
+- 7 Days
+- 30 Days
+- Custom
+
+---
+
+# View Limits
+
+- 1
+- 3
+- 5
+- 10
+- Unlimited
+
+---
+
+# Burn Rules
+
+## Text
+
+Destroy after
+
+- First View
+- Max Views
+- Expiration
+
+---
+
+## Files
+
+Destroy after
+
+- First Download
+- Max Downloads
+- Expiration
+
+---
+
+# Notifications
+
+Optional
+
+- Secret viewed
+- Secret expired
+- Secret deleted
+
+---
+
+# QR Code
+
+Generate QR
+
+Useful for
+
+- Wi-Fi passwords
+- Credentials
+- Phone sharing
+
+---
+
+# Public API
+
+## Create Secret
+
+POST
+
+```
+/api/secrets
+```
+
+---
+
+## Get Secret Metadata
+
+GET
+
+```
+/api/secrets/{id}
+```
+
+---
+
+## Delete Secret
+
+DELETE
+
+```
+/api/secrets/{id}
+```
+
+---
+
+## API Keys
+
+Users can create
+
+- Read
+- Write
+- Delete
+
+Scopes
+
+- secrets:create
+- secrets:read
+- secrets:delete
+
+---
+
+# Database
+
+## users
+
+- id
+- name
+- email
+- password
+
+---
+
+## secrets
+
+- id
+- owner_id
+- encrypted_payload
+- expires_at
+- max_views
+- current_views
+- password_hash
+- burn_after_read
+- created_at
+
+---
+
+## secret_files
+
+- id
+- secret_id
+- path
+- size
+- mime
+- checksum
+
+---
+
+## secret_views
+
+- id
+- secret_id
+- viewed_at
+- ip_hash
+- user_agent
+
+---
+
+## api_keys
+
+- id
+- user_id
+- key_hash
+- last_used_at
+
+---
+
+## audit_logs
+
+- id
+- secret_id
+- event
+- metadata
+- created_at
+
+---
+
+# Background Jobs
+
+- Delete expired secrets
+- Delete expired files
+- Delete orphan uploads
+- Send notifications
+
+---
+
+# Future Features
+
+## Secure Notes
+
+Markdown support
+
+---
+
+## Secret Collections
+
+Group multiple secrets.
+
+---
+
+## Team Workspaces
+
+Organizations
+
+Members
+
+Roles
+
+---
+
+## One-Time Chat
+
+Encrypted temporary conversations.
+
+---
+
+## Secret Templates
+
+Examples
+
+- AWS Credentials
+- Database Credentials
+- .env
+- SSH Config
+- JWT
+
+---
+
+## Link Revocation
+
+Invalidate link instantly.
+
+---
+
+## Secret History
+
+Owner can view
+
+- Created
+- Viewed
+- Deleted
+- Expired
+
+---
+
+## File Preview
+
+Preview
+
+- Images
+- PDFs
+- Markdown
+
+Without exposing decrypted content to the server.
+
+---
+
+## Browser Notifications
+
+Notify when
+
+- Viewed
+- Downloaded
+- Expired
+
+---
+
+## CLI
+
+```
+secretdrop create file.zip
+```
+
+Returns
+
+```
+https://...
+```
+
+---
+
+## SDKs
+
+- PHP
+- JavaScript
+- Node.js
+
+---
+
+# Deployment
+
+Laravel Cloud
+
+- PostgreSQL
+- Redis
+- Scheduler
+- Queue Workers
+- Storage
+
+---
+
+# What This Demonstrates
+
+- Secure architecture
+- Client-side cryptography
+- Zero-knowledge design
+- Laravel Queues
+- Scheduled jobs
+- File uploads
+- Storage abstraction
+- Signed URLs
+- REST API
+- Authentication
+- Authorization
+- Rate limiting
+- Audit logging
+- Responsive UI
+- Automated testing
+- Production-ready Laravel application
