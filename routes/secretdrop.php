@@ -25,7 +25,8 @@ Route::get('/secrets/create', CreateSecret::class)
 
 // Dashboard (authenticated) — Slice 4.
 Route::get('/dashboard', \App\Livewire\Dashboard::class)
-    ->middleware(['auth', 'verified']);
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
 
 // API key management (authenticated, verified) — Slice 6.
 Route::get('/settings/api-keys', ApiKeys::class)
