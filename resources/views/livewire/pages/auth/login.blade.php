@@ -68,4 +68,11 @@ new #[Layout('layouts.guest')] class extends Component
             </x-primary-button>
         </div>
     </form>
+
+    <div class="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
+        {{ __("Don't have an account?") }}
+        <a href="{{ route('register') }}" wire:navigate class="font-medium text-indigo-600 underline underline-offset-4 hover:text-indigo-500">
+            {{ __('Sign up') }}
+        </a>
+    </div>
 </div>
