@@ -1,0 +1,116 @@
+name: secretdrop
+
+# Shared runtime environment for the PHP containers.
+# NOTE: Laravel reads .env first, so also set these values in .env
+# (DB_HOST=postgres, REDIS_HOST=redis, etc.) after scaffolding.
+x-app-env: &app_env
+  APP_ENV: local
+  APP_DEBUG: "true"
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: secretdrop
+  DB_USERNAME: secretdrop
+  DB_PASSWORD: secretdrop
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  CACHE_STORE: redis
+  QUEUE_CONNECTION: redis
+  SESSION_DRIVER: redis
+
+services:
+  # Laravel app (PHP 8.2 CLI, served via artisan for local dev)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: secretdrop-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html
+    environment: *app_env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+  # PostgreSQL (spec stack)
+  postgres:
+    image: postgres:16-alpine
+    container_name: secretdrop-postgres
+    environment:
+      POSTGRES_DB: secretdrop
+      POSTGRES_USER: secretdrop
+      POSTGRES_PASSWORD: secretdrop
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U secretdrop"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis (cache / queue / sessions)
+  redis:
+    image: redis:7-alpine
+    container_name: secretdrop-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Vite dev server (HMR) for the Livewire/Alpine frontend
+  node:
+    image: node:20-alpine
+    container_name: secretdrop-node
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+    depends_on:
+      - app
+
+  # Queue worker (Laravel Queues)
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: secretdrop-queue
+    volumes:
+      - .:/var/www/html
+    environment: *app_env
+    command: php artisan queue:work --tries=3 --max-time=3600
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # Scheduler (runs `php artisan schedule:run` every minute)
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: secretdrop-scheduler
+    volumes:
+      - .:/var/www/html
+    environment: *app_env
+    command: sh -c "while true; do php artisan schedule:run; sleep 60; done"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  pgdata:
