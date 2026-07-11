@@ -8,6 +8,7 @@ use App\Services\AuditLog as Audit;
 use App\Services\QrCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
@@ -27,6 +28,7 @@ use Livewire\Component;
  * counted from `audit_logs` keyed by the owner's secret ids. Same semantics,
  * correct against the real schema.
  */
+#[Layout('layouts.app')]
 class Dashboard extends Component
 {
     /** Secret id whose QR is currently shown in the modal (null = closed). */
@@ -147,6 +149,13 @@ class Dashboard extends Component
 
     public function render(): View
     {
-        return view('livewire.dashboard');
+        return view('livewire.dashboard', [
+            'activeCount' => $this->activeCount,
+            'expiredCount' => $this->expiredCount,
+            'downloadsCount' => $this->downloadsCount,
+            'viewsCount' => $this->viewsCount,
+            'secrets' => $this->secrets,
+            'qrSvg' => $this->qrSvg,
+        ]);
     }
 }
