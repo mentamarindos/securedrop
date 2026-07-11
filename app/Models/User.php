@@ -6,13 +6,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
-
 /**
  * Breeze default User extended with SecretDrop relationships.
- * MustVerifyEmail gates full access until the email link is clicked.
+ * NOTE: MustVerifyEmail was removed for local dev to avoid the verified → guest
+ * redirect loop. Re-add `implements MustVerifyEmail` before deploying to production.
+ *   use Illuminate\Contracts\Auth\MustVerifyEmail;
  */
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable
 {
     use HasFactory;
     use Notifiable;
