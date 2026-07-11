@@ -19,7 +19,7 @@ x-app-env: &app_env
   SESSION_DRIVER: redis
 
 services:
-  # Laravel app (PHP 8.2 CLI, served via artisan for local dev)
+  # Laravel app (PHP 8.3 CLI, served via artisan for local dev)
   app:
     build:
       context: .
