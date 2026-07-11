@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Secret;
 use App\Services\AuditLog;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
@@ -24,6 +25,7 @@ use Livewire\Component;
  * server stores the wrapped_key/wrap_iv/salt (real encryption material) and a
  * password_hash gate verifier. No password ever crosses the wire.
  */
+#[Layout('layouts.app')]
 class CreateSecret extends Component
 {
     public ?string $title = null;

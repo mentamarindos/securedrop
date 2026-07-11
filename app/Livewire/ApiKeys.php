@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\ApiKey;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
@@ -16,6 +17,7 @@ use Livewire\Component;
  * key. Only `key_hash` (+ a non-reversible `masked_key` hint) is persisted; the
  * plaintext is shown exactly once and then discarded.
  */
+#[Layout('layouts.app')]
 class ApiKeys extends Component
 {
     /** Newly generated plaintext key, surfaced exactly once after creation. */
@@ -86,6 +88,8 @@ class ApiKeys extends Component
 
     public function render(): View
     {
-        return view('livewire.api-keys');
+        return view('livewire.api-keys', [
+            'keys' => $this->keys,
+        ]);
     }
 }
