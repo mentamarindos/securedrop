@@ -5,7 +5,6 @@ namespace App\Livewire;
 use App\Models\AuditLog;
 use App\Models\Secret;
 use App\Services\AuditLog as Audit;
-use App\Services\QrCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -31,9 +30,6 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class Dashboard extends Component
 {
-    /** Secret id whose QR is currently shown in the modal (null = closed). */
-    public ?string $qrSecretId = null;
-
     /**
      * The owner's secrets, newest first, with files preloaded so the type
      * column ("File" vs "Text") and status derive without N+1 queries.
@@ -75,35 +71,6 @@ class Dashboard extends Component
             ->where('event', 'viewed')
             ->whereIn('secret_id', Auth::user()->secrets()->pluck('id'))
             ->count();
-    }
-
-    /**
-     * SVG QR for the currently selected secret. Encodes the share PATH only;
-     * the #key fragment is client-held (see QrCode service note). Null when no
-     * modal is open.
-     */
-    public function getQrSvgProperty(): ?string
-    {
-        if ($this->qrSecretId === null) {
-            return null;
-        }
-
-        $secret = Auth::user()->secrets()->find($this->qrSecretId);
-        if ($secret === null) {
-            return null;
-        }
-
-        return QrCode::svg(url('/s/'.$secret->getKey()));
-    }
-
-    public function showQr(string $id): void
-    {
-        $this->qrSecretId = $id;
-    }
-
-    public function closeQr(): void
-    {
-        $this->qrSecretId = null;
     }
 
     /**
@@ -155,7 +122,6 @@ class Dashboard extends Component
             'downloadsCount' => $this->downloadsCount,
             'viewsCount' => $this->viewsCount,
             'secrets' => $this->secrets,
-            'qrSvg' => $this->qrSvg,
         ]);
     }
 }
