@@ -35,9 +35,7 @@
             </svg>
         </button>
 
-        <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
-            <livewire:layout.navigation />
-
+        <div class="min-h-screen bg-gray-100 pb-28 dark:bg-gray-900">
             <!-- Page Heading -->
             @if (isset($header))
                 <header class="bg-white shadow dark:bg-gray-800 dark:shadow-gray-900/50">
@@ -56,6 +54,8 @@
                 @endisset
             </main>
         </div>
+
+        <livewire:layout.dockbar />
 
         <script>
             document.getElementById('theme-toggle').addEventListener('click', function () {
