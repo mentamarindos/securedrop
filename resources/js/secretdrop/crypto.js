@@ -221,9 +221,27 @@ export async function unwrapDataKey(password, wrappedKeyB64, wrapIvB64, saltB64)
  */
 export async function deriveGateVerifier(password, saltB64) {
   const saltBytes = base64ToBytes(saltB64);
-  const pwKey = await derivePasswordKey(password, saltBytes);
-  const raw = await crypto.subtle.exportKey('raw', pwKey);
-  return bytesToBase64(new Uint8Array(await crypto.subtle.digest('SHA-256', raw)));
+  const baseKey = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(password),
+    { name: 'PBKDF2' },
+    false,
+    ['deriveBits']
+  );
+  // Derive the same 256-bit PBKDF2 secret as the wrapping key, but as raw bits
+  // (no extractable AES key needed). SHA-256 of these bits equals
+  // SHA-256(exportKey(raw, pwKey)) used previously — server comparison unchanged.
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: saltBytes,
+      iterations: PBKDF2_ITERATIONS,
+      hash: 'SHA-256',
+    },
+    baseKey,
+    AES_KEY_BITS
+  );
+  return bytesToBase64(new Uint8Array(await crypto.subtle.digest('SHA-256', bits)));
 }
 
 /**

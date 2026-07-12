@@ -1,5 +1,21 @@
 import lottie from 'lottie-web';
 
+// SecretDrop client crypto (zero-knowledge). These modules are not Vite build
+// entries on their own, so we bundle them here and expose their public API on
+// `window`. The Livewire @script blocks (create/show/unlock) consume them from
+// the global scope — this avoids top-level `import` (illegal inside @script,
+// which Livewire evaluates as a non-module function body) and keeps the modules
+// present in the production build.
+import * as SecretDropCrypto from './secretdrop/crypto.js';
+import * as SecretDropFileCrypto from './secretdrop/fileCrypto.js';
+import * as SecretDropUpload from './secretdrop/fileUpload.js';
+
+if (typeof window !== 'undefined') {
+    window.SecretDropCrypto = SecretDropCrypto;
+    window.SecretDropFileCrypto = SecretDropFileCrypto;
+    window.SecretDropUpload = SecretDropUpload;
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     var container = document.getElementById('lottie-hero');
     if (!container) return;
