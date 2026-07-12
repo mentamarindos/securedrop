@@ -23,11 +23,16 @@
             --emerald-400: 52 211 153;
         }
 
+        body { isolation: isolate; }
+        .site-background {
+            position: fixed; inset: 0; z-index: -2;
+            background: url('/images/nature.jpg') center / cover no-repeat;
+        }
         /* ---------- Reduced motion: kill all decorative motion ---------- */
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto !important; }
             .reveal { opacity: 1 !important; transform: none !important; transition: opacity 220ms ease !important; }
-            .hero-parallax, .grain, #lottie-hero { animation: none !important; }
+            .grain { animation: none !important; }
             * { transition-duration: 0.001ms !important; }
         }
 
@@ -49,63 +54,52 @@
             transition: width 80ms linear;
         }
 
-        /* ---------- Hero: full-viewport immersive ---------- */
+        /* ---------- Floating navigation ---------- */
+        .site-nav {
+            position: fixed; top: 1rem; left: 50%; z-index: 50;
+            display: flex; width: min(calc(100% - 2rem), 72rem); align-items: center; justify-content: space-between;
+            padding: 0.55rem 0.65rem 0.55rem 1rem; border-radius: 1.15rem;
+            background: rgba(255,255,255,0.68); border: 1px solid rgba(255,255,255,0.72);
+            -webkit-backdrop-filter: blur(20px) saturate(145%); backdrop-filter: blur(20px) saturate(145%);
+            box-shadow: 0 12px 38px -18px rgba(15,23,42,0.32), inset 0 1px 0 rgba(255,255,255,0.72);
+            transform: translateX(-50%);
+        }
+        .dark .site-nav { background: rgba(15,23,42,0.70); border-color: rgba(255,255,255,0.10); box-shadow: 0 12px 38px -18px rgba(0,0,0,0.76), inset 0 1px 0 rgba(255,255,255,0.08); }
+        .brand-mark { display: inline-flex; align-items: center; gap: 0.6rem; color: #0f172a; font-size: 0.95rem; font-weight: 700; letter-spacing: -0.02em; }
+        .dark .brand-mark { color: #f8fafc; }
+        .brand-icon { display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; border-radius: 0.7rem; color: white; background: linear-gradient(145deg, rgb(129 140 248), rgb(79 70 229)); box-shadow: 0 6px 16px -7px rgba(79,70,229,0.8), inset 0 1px 0 rgba(255,255,255,0.35); }
+        .nav-link { color: #475569; font-size: 0.875rem; font-weight: 500; transition: color 150ms ease-out; }
+        .nav-link:hover { color: rgb(79 70 229); }
+        .dark .nav-link { color: #cbd5e1; }
+        .dark .nav-link:hover { color: #c7d2fe; }
+        .site-nav .btn-primary { padding: 0.62rem 0.9rem; font-size: 0.875rem; }
+
+        /* ---------- Hero: quiet, product-first atmosphere ---------- */
         .hero {
-            position: relative; min-height: 100svh;
+            position: relative; min-height: 100svh; padding: 7.5rem 1.5rem 4rem;
             display: flex; align-items: center; justify-content: center;
-            overflow: hidden; isolation: isolate;
+            overflow: hidden; isolation: isolate; background: transparent;
         }
-        .hero-parallax {
-            position: absolute; inset: -8% -6%;
-            z-index: -3;
-            will-change: transform;
-        }
-        .hero-parallax img {
-            width: 100%; height: 100%; object-fit: cover;
-            transform: scale(1.06);
-        }
-        /* Scrim adapts to theme & guarantees text legibility */
-        .hero-scrim {
-            position: absolute; inset: 0; z-index: -2;
-            background:
-                linear-gradient(to bottom, rgba(15,23,42,0.55) 0%, rgba(15,23,42,0.25) 35%, rgba(15,23,42,0.78) 100%);
-        }
-        .dark .hero-scrim {
-            background:
-                linear-gradient(to bottom, rgba(2,6,23,0.62) 0%, rgba(2,6,23,0.30) 38%, rgba(2,6,23,0.86) 100%);
-        }
-        .hero-vignette {
-            position: absolute; inset: 0; z-index: -1; pointer-events: none;
-            background: radial-gradient(120% 80% at 50% 30%, transparent 55%, rgba(2,6,23,0.55) 100%);
-        }
+        .dark .hero { background: transparent; }
         .grain { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0.05; mix-blend-mode: overlay;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-        /* ---------- Glass hero content card ---------- */
-        .glass-card {
-            position: relative; z-index: 2;
-            width: 100%; max-width: 46rem;
-            padding: clamp(1.75rem, 4vw, 3.25rem);
-            border-radius: 1.75rem;
-            background: rgba(255,255,255,0.66);
-            -webkit-backdrop-filter: blur(18px) saturate(140%);
-            backdrop-filter: blur(18px) saturate(140%);
-            box-shadow:
-                0 1px 2px rgba(15,23,42,0.08),
-                0 30px 70px -24px rgba(2,6,23,0.55),
-                inset 0 1px 0 rgba(255,255,255,0.7);
+        .hero h1 { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; font-weight: 600; letter-spacing: -0.045em; }
+        .hero-content { position: relative; z-index: 2; max-width: 46rem; }
+        /* Soft, localized halo so text stays legible without hiding the photo */
+        .hero-content-scrim {
+            position: absolute; z-index: 0; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: min(54rem, 92%); height: min(32rem, 64svh); border-radius: 2.5rem; pointer-events: none;
+            background: radial-gradient(120% 120% at 50% 50%, rgba(255,255,255,0.60), rgba(255,255,255,0.26) 55%, transparent 80%);
+            filter: blur(10px);
         }
-        .dark .glass-card {
-            background: rgba(15,23,42,0.52);
-            box-shadow:
-                0 1px 2px rgba(0,0,0,0.5),
-                0 34px 80px -24px rgba(0,0,0,0.8),
-                inset 0 1px 0 rgba(255,255,255,0.08);
+        .dark .hero-content-scrim {
+            background: radial-gradient(120% 120% at 50% 50%, rgba(2,6,23,0.50), rgba(2,6,23,0.28) 55%, transparent 82%);
         }
-        .hero-text { color: #0f172a; }
-        .dark .hero-text { color: #f1f5f9; }
-        .hero-muted { color: #334155; }
-        .dark .hero-muted { color: #cbd5e1; }
+        .hero-text { color: #0f172a; text-shadow: 0 1px 2px rgba(255,255,255,0.55); }
+        .dark .hero-text { color: #f8fafc; text-shadow: 0 2px 18px rgba(2,6,23,0.60); }
+        .hero-muted { color: #334155; text-shadow: 0 1px 2px rgba(255,255,255,0.5); }
+        .dark .hero-muted { color: #e2e8f0; text-shadow: 0 2px 16px rgba(2,6,23,0.55); }
 
         /* ---------- Gradient wordmark accent ---------- */
         .grad-text {
@@ -113,56 +107,11 @@
             -webkit-background-clip: text; background-clip: text; color: transparent;
         }
 
-        /* ---------- Lottie hero badge ---------- */
-        #lottie-hero {
-            width: 76px; height: 76px; flex: none;
-        }
-        .hero-badge {
-            display: inline-flex; align-items: center; justify-content: center;
-            width: 88px; height: 88px; border-radius: 9999px;
-            background: rgba(255,255,255,0.55);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 8px 24px -10px rgba(2,6,23,0.5);
-        }
-        .dark .hero-badge {
-            background: rgba(99,102,241,0.16);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 26px -10px rgba(0,0,0,0.7);
-        }
-
-        /* ---------- Surfaces: depth over borders (feature cards) ---------- */
-        .surface {
-            position: relative; border-radius: 1rem;
-            background: rgba(255,255,255,0.72);
-            box-shadow:
-                0 1px 2px rgba(15,23,42,0.05),
-                0 10px 30px -10px rgba(15,23,42,0.12),
-                inset 0 1px 0 rgba(255,255,255,0.65);
-            transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out);
-        }
-        .dark .surface {
-            background: rgba(15,23,42,0.55);
-            box-shadow:
-                0 1px 2px rgba(0,0,0,0.45),
-                0 14px 38px -12px rgba(0,0,0,0.6),
-                inset 0 1px 0 rgba(255,255,255,0.06);
-        }
-        @media (hover: hover) and (pointer: fine) {
-            .surface:hover {
-                transform: translateY(-4px);
-                box-shadow:
-                    0 1px 2px rgba(15,23,42,0.05),
-                    0 28px 60px -16px rgba(15,23,42,0.22),
-                    inset 0 1px 0 rgba(255,255,255,0.7),
-                    0 0 0 1px rgba(var(--indigo-500), 0.28);
-            }
-            .dark .surface:hover {
-                box-shadow:
-                    0 1px 2px rgba(0,0,0,0.5),
-                    0 32px 70px -16px rgba(0,0,0,0.75),
-                    inset 0 1px 0 rgba(255,255,255,0.08),
-                    0 0 0 1px rgba(var(--indigo-500), 0.45);
-            }
-        }
-        .surface:active { transform: scale(0.985); }
+        /* Keep section text legible over the photo without a full overlay */
+        #why h3, #why p { text-shadow: 0 1px 10px rgba(255,255,255,0.45); }
+        .dark #why h3, .dark #why p { text-shadow: 0 2px 16px rgba(2,6,23,0.60); }
+        footer p, footer span { text-shadow: 0 1px 8px rgba(255,255,255,0.40); }
+        .dark footer p, .dark footer span { text-shadow: 0 2px 14px rgba(2,6,23,0.55); }
 
         /* ---------- Feature icon tile ---------- */
         .icon-tile {
@@ -193,66 +142,31 @@
         .btn-primary:active { transform: scale(0.97); }
         .dark .btn-primary { background: linear-gradient(180deg, rgb(129 140 248), rgb(99 102 241)); }
 
-        .btn-ghost {
-            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-            border-radius: 0.7rem; padding: 0.85rem 1.7rem;
-            font-weight: 600; letter-spacing: -0.01em;
-            color: #1e293b;
-            background: rgba(255,255,255,0.7);
-            box-shadow: inset 0 0 0 1px rgba(15,23,42,0.12), 0 8px 20px -10px rgba(15,23,42,0.3);
-            transition: transform 150ms var(--ease-out), box-shadow 220ms var(--ease-out), filter 200ms var(--ease-out);
-        }
-        .btn-ghost:hover { filter: brightness(1.02);
-            box-shadow: inset 0 0 0 1px rgba(var(--indigo-500), 0.4), 0 12px 26px -10px rgba(15,23,42,0.38); }
-        .btn-ghost:active { transform: scale(0.97); }
-        .dark .btn-ghost { color: #e2e8f0; background: rgba(255,255,255,0.08);
-            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 8px 22px -10px rgba(0,0,0,0.6); }
-        .dark .btn-ghost:hover { box-shadow: inset 0 0 0 1px rgba(var(--indigo-400), 0.5), 0 12px 26px -10px rgba(0,0,0,0.7); }
-
-        /* ---------- Step node ---------- */
-        .step-node {
-            position: relative;
-            display: inline-flex; align-items: center; justify-content: center;
-            width: 3.25rem; height: 3.25rem; border-radius: 9999px;
-            font-weight: 700; font-size: 1.1rem;
-            color: rgb(165 180 252);
-            background: rgba(var(--indigo-500), 0.14);
-            box-shadow: inset 0 0 0 1px rgba(var(--indigo-500), 0.30), 0 6px 18px -8px rgba(var(--indigo-500), 0.5);
-            transition: transform 600ms var(--ease-out), box-shadow 600ms var(--ease-out);
-        }
-        .step-node.is-visible { transform: translateY(0) scale(1); }
-        .js .step-node { transform: translateY(18px) scale(0.9); }
-        .dark .step-node { color: rgb(199 210 254); background: rgba(var(--indigo-500), 0.20); }
-        .step-line { position: absolute; top: 1.625rem; left: 50%; height: 1px; width: 100%;
-            background: linear-gradient(90deg, transparent, rgba(var(--indigo-500),0.4), transparent); z-index: -1; }
-
-        /* ---------- CTA band ---------- */
-        .cta-band {
-            position: relative; overflow: hidden; border-radius: 1.75rem;
-            background:
-                radial-gradient(80% 120% at 50% -20%, rgba(var(--indigo-500), 0.35), transparent 60%),
-                linear-gradient(180deg, rgba(30,27,75,0.9), rgba(2,6,23,0.92));
-            box-shadow: 0 24px 70px -24px rgba(49,46,129,0.6), inset 0 1px 0 rgba(255,255,255,0.08);
-        }
-        .dark .cta-band {
-            background:
-                radial-gradient(80% 120% at 50% -20%, rgba(var(--indigo-500), 0.40), transparent 60%),
-                linear-gradient(180deg, rgba(30,27,75,0.95), rgba(2,6,23,0.96));
-        }
-        .cta-band-img {
-            position: absolute; inset: 0; z-index: -1; opacity: 0.22;
-            background-size: cover; background-position: center;
-            background-image: url('/images/nature.jpg');
+        @media (max-width: 639px) {
+            .site-nav { top: 0.75rem; width: calc(100% - 1.5rem); padding-left: 0.7rem; }
+            .hero { padding-inline: 1rem; }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased font-sans dark:bg-slate-950 dark:text-slate-200">
+    <body class="bg-[#f6f3ea] text-slate-800 antialiased font-sans dark:bg-slate-950 dark:text-slate-200">
+    <div class="site-background" aria-hidden="true"></div>
 
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
+    <header class="site-nav">
+        <a href="/" class="brand-mark" aria-label="SecretDrop home">
+            <span class="brand-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+            SecretDrop
+        </a>
+        <div class="flex items-center gap-2">
+            <a href="/login" class="nav-link hidden px-3 py-2 sm:inline-flex">Sign in</a>
+            <a href="/secrets/create" class="btn-primary px-3.5 py-2 text-sm sm:px-4">Create secret</a>
+        </div>
+    </header>
+
     {{-- Floating theme toggle (topbar removed) --}}
     <button id="theme-toggle" type="button" aria-label="Toggle color theme"
-            class="fixed right-4 top-4 z-[60] rounded-full border border-slate-200/60 bg-white/70 p-2.5 text-slate-600 shadow-lg backdrop-blur-xl transition-colors duration-150 ease-out hover:bg-white hover:text-slate-900 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70 dark:border-slate-700/60 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white">
+            class="fixed right-4 top-20 z-[60] rounded-full border border-slate-200/60 bg-white/70 p-2.5 text-slate-600 shadow-lg backdrop-blur-xl transition-colors duration-150 ease-out hover:bg-white hover:text-slate-900 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70 dark:border-slate-700/60 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 block dark:hidden" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
         </svg>
@@ -265,136 +179,57 @@
     <main>
         {{-- Hero --}}
         <section class="hero">
-            <div class="hero-parallax" id="hero-parallax" aria-hidden="true">
-                <img src="/images/nature.jpg" alt="" fetchpriority="high">
-            </div>
-            <div class="hero-scrim" aria-hidden="true"></div>
-            <div class="hero-vignette" aria-hidden="true"></div>
             <div class="grain" aria-hidden="true"></div>
+            <div class="hero-content-scrim" aria-hidden="true"></div>
 
-            <div class="glass-card reveal js-anim" style="transition-delay:0ms">
+            <div class="reveal js-anim hero-content" style="transition-delay:0ms">
                 <div class="flex flex-col items-center text-center">
-                    <span class="hero-badge mb-6">
-                        <span id="lottie-hero" role="img" aria-label="Encrypted pulse animation"></span>
-                    </span>
-                    <span class="hero-text inline-flex items-center gap-2 text-sm font-semibold tracking-wide">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-indigo-500" aria-hidden="true">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                        </svg>
+                    <span class="hero-text inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em]">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-indigo-500" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         SecretDrop
                     </span>
                     <h1 class="hero-text mt-5 text-balance text-[2.6rem] font-bold leading-[1.05] tracking-[-0.03em] sm:text-6xl">
                         Secrets that only your <span class="grad-text">recipient</span> can read.
                     </h1>
-                    <p class="hero-muted mx-auto mt-6 max-w-2xl text-lg leading-relaxed">
+                    <p class="hero-muted mx-auto mt-6 max-w-xl text-lg leading-relaxed">
                         End-to-end encrypted. The server never sees your secret or your password.
                     </p>
-                    <div class="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
+                    <div class="mt-9">
                         <a href="/secrets/create" id="magnetic-cta" class="btn-primary text-base">Create a secret</a>
-                        <a href="/login" class="btn-ghost text-base">Sign in</a>
                     </div>
                 </div>
             </div>
 
-            <a href="#features" aria-label="Scroll to features"
-               class="reveal absolute bottom-7 left-1/2 -translate-x-1/2 text-slate-200/80 transition-opacity duration-300 hover:opacity-100 dark:text-slate-400"
+            <a href="#why" aria-label="Scroll to learn more"
+               class="reveal absolute bottom-7 left-1/2 -translate-x-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/60 bg-white/50 text-slate-600 shadow-sm backdrop-blur-md transition-opacity duration-300 hover:opacity-100 dark:border-white/10 dark:bg-slate-900/50 dark:text-slate-200"
                style="transition-delay:300ms">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 animate-bounce" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
             </a>
         </section>
 
-        {{-- Trust strip --}}
-        <section class="reveal" style="transition-delay:0ms">
-            <div class="mx-auto max-w-5xl px-6">
-                <div class="surface flex flex-col items-center justify-center gap-4 px-6 py-5 text-sm font-medium text-slate-600 dark:text-slate-300 sm:flex-row sm:justify-center sm:gap-10">
-                    <span class="inline-flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-500" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg> Zero-knowledge</span>
-                    <span class="hidden h-4 w-px bg-slate-300/70 dark:bg-slate-700/70 sm:block"></span>
-                    <span class="inline-flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-indigo-500" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> End-to-end encrypted</span>
-                    <span class="hidden h-4 w-px bg-slate-300/70 dark:bg-slate-700/70 sm:block"></span>
-                    <span class="inline-flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-sky-500" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg> No account required</span>
+        {{-- Core value pillars --}}
+        <section id="why" class="mx-auto max-w-5xl px-6 py-24">
+            <div class="grid grid-cols-1 gap-12 sm:grid-cols-3">
+                <div class="reveal text-center" style="transition-delay:0ms">
+                    <span class="icon-tile mx-auto">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
+                    <h3 class="mt-5 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">End-to-end encrypted</h3>
+                    <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-400">Encrypted in your browser with AES-GCM before anything leaves your device.</p>
                 </div>
-            </div>
-        </section>
-
-        {{-- Features grid --}}
-        <section id="features" class="mx-auto max-w-6xl px-6 py-20">
-            <h2 class="reveal text-center text-3xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white" style="transition-delay:0ms">Built for sensitive sharing</h2>
-            <p class="reveal mx-auto mt-3 max-w-2xl text-center text-slate-600 dark:text-slate-400" style="transition-delay:60ms">Every design decision keeps your data out of our hands.</p>
-            <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ([
-                    ['lock', 'End-to-end encryption', 'Your message is encrypted in the browser with AES-GCM before anything leaves your device.'],
-                    ['shield', 'Zero-knowledge', 'The server stores only ciphertext. Your plaintext and keys are never transmitted or readable by us.'],
-                    ['burn', 'Self-destructing secrets', 'Links expire by time or self-destruct after a single view, so nothing lingers online.'],
-                    ['key', 'Optional passwords', 'Add a passphrase for extra protection. The password is never stored on our servers.'],
-                    ['share', 'Simple sharing', 'One encrypted link, no friction. Recipients read the secret without installing anything.'],
-                    ['code', 'Open / transparent', 'The code is public and auditable. Verify every security claim for yourself.'],
-                ] as $feature)
-                    <div class="reveal" style="transition-delay: {{ $loop->index * 70 }}ms">
-                        <div class="surface h-full p-6">
-                            <span class="icon-tile">
-                                @switch($feature[0])
-                                    @case('lock')
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                        @break
-                                    @case('shield')
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                        @break
-                                    @case('burn')
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 2s4 4 4 8a4 4 0 0 1-8 0c0-1 .5-2 1-3-2 1-4 3-4 6a7 7 0 0 0 14 0c0-5-7-9-7-11z"/></svg>
-                                        @break
-                                    @case('key')
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.5 12.5 8-8M16 7l3 3M18 5l3 3"/></svg>
-                                        @break
-                                    @case('share')
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-                                        @break
-                                    @case('code')
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                                        @break
-                                @endswitch
-                            </span>
-                            <h3 class="mt-5 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">{{ $feature[1] }}</h3>
-                            <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{{ $feature[2] }}</p>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </section>
-
-        {{-- How it works --}}
-        <section id="how" class="border-t border-slate-200/70 bg-slate-100/60 dark:border-slate-800/70 dark:bg-slate-900/30">
-            <div class="mx-auto max-w-6xl px-6 py-20">
-                <h2 class="reveal text-center text-3xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white" style="transition-delay:0ms">How it works</h2>
-                <div class="relative mt-14 grid grid-cols-1 gap-12 md:grid-cols-3">
-                    <div class="reveal relative text-center" style="transition-delay:0ms">
-                        <span class="step-node"><span class="step-line"></span>1</span>
-                        <h3 class="mt-5 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">Write &amp; protect</h3>
-                        <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-400">You write a secret and optionally set a password. Nothing sensitive is sent yet.</p>
-                    </div>
-                    <div class="reveal relative text-center" style="transition-delay:80ms">
-                        <span class="step-node">2</span>
-                        <h3 class="mt-5 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">Encrypt in your browser</h3>
-                        <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-400">The secret is encrypted locally. The key lives in the share link &mdash; never stored by us.</p>
-                    </div>
-                    <div class="reveal relative text-center" style="transition-delay:160ms">
-                        <span class="step-node">3</span>
-                        <h3 class="mt-5 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">Recipient reads once</h3>
-                        <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-400">Your recipient opens the link, enters the password, and reads the secret.</p>
-                    </div>
+                <div class="reveal text-center" style="transition-delay:80ms">
+                    <span class="icon-tile mx-auto">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </span>
+                    <h3 class="mt-5 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">Zero-knowledge</h3>
+                    <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-400">The server stores only ciphertext. Your keys are never transmitted or readable.</p>
                 </div>
-            </div>
-        </section>
-
-        {{-- Final CTA band --}}
-        <section class="mx-auto max-w-6xl px-6 py-20">
-            <div class="reveal cta-band px-8 py-16 text-center" style="transition-delay:0ms">
-                <div class="cta-band-img" aria-hidden="true"></div>
-                <div class="grain" aria-hidden="true"></div>
-                <div class="relative">
-                    <h2 class="text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl">Ready to share something sensitive?</h2>
-                    <p class="mx-auto mt-3 max-w-xl text-slate-300">Create an encrypted secret in seconds &mdash; no account required.</p>
-                    <a href="/secrets/create" class="btn-primary mt-8 text-base">Create a secret</a>
+                <div class="reveal text-center" style="transition-delay:160ms">
+                    <span class="icon-tile mx-auto">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </span>
+                    <h3 class="mt-5 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">No account required</h3>
+                    <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-400">Share in seconds. Recipients read the secret without installing anything.</p>
                 </div>
             </div>
         </section>
@@ -448,10 +283,9 @@
         // Reveal on scroll
         (function () {
             var els = document.querySelectorAll('.reveal');
-            var stepEls = document.querySelectorAll('.step-node');
             function show(el) { el.classList.add('is-visible'); }
             if (prefersReduced || !('IntersectionObserver' in window)) {
-                els.forEach(show); stepEls.forEach(show);
+                els.forEach(show);
                 return;
             }
             var io = new IntersectionObserver(function (entries) {
@@ -460,32 +294,6 @@
                 });
             }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
             els.forEach(function (el) { io.observe(el); });
-            stepEls.forEach(function (el) { io.observe(el); });
-        })();
-
-        // Hero parallax (scroll + pointer) — gated behind reduced-motion & fine pointer
-        (function () {
-            if (prefersReduced || !hasFinePointer) return;
-            var layer = document.getElementById('hero-parallax');
-            if (!layer) return;
-            var sy = 0, px = 0, py = 0, raf = false;
-            function render() {
-                layer.style.transform = 'translate3d(' + px + 'px,' + (sy + py) + 'px,0)';
-                raf = false;
-            }
-            function schedule() { if (!raf) { window.requestAnimationFrame(render); raf = true; } }
-            window.addEventListener('scroll', function () {
-                var y = window.scrollY || 0;
-                sy = Math.min(y * 0.18, 120); py = 0; schedule();
-            }, { passive: true });
-            var hero = layer.parentElement;
-            hero.addEventListener('mousemove', function (e) {
-                var r = hero.getBoundingClientRect();
-                px = (e.clientX - r.left - r.width / 2) * 0.012;
-                py = (e.clientY - r.top - r.height / 2) * 0.012;
-                schedule();
-            });
-            hero.addEventListener('mouseleave', function () { px = 0; py = 0; schedule(); });
         })();
 
         // Magnetic CTA — gated behind reduced-motion & fine pointer
