@@ -18,3 +18,7 @@ yarn-error.log
 /.idea
 /.vscode
 .atl/
+
+# supervisord pid/sock (written into the mounted workdir by the dev container)
+supervisord.pid
+/run/supervisord.sock

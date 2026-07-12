@@ -19,7 +19,8 @@ x-app-env: &app_env
   SESSION_DRIVER: redis
 
 services:
-  # Laravel app (PHP 8.3 CLI, served via artisan for local dev)
+  # Laravel app (PHP 8.3 CLI). supervisord runs BOTH the artisan dev server
+  # and the Vite HMR server so the whole dev runtime lives in this container.
   app:
     build:
       context: .
@@ -27,6 +28,7 @@ services:
     container_name: secretdrop-app
     ports:
       - "8000:8000"
+      - "5173:5173"
     volumes:
       - .:/var/www/html
     environment: *app_env
@@ -35,7 +37,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
-    command: php artisan serve --host=0.0.0.0 --port=8000
+    command: supervisord -c /etc/supervisor/conf.d/supervisord.conf
 
   # PostgreSQL (spec stack)
   postgres:
@@ -66,19 +68,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
-
-  # Vite dev server (HMR) for the Livewire/Alpine frontend
-  node:
-    image: node:20-alpine
-    container_name: secretdrop-node
-    working_dir: /var/www/html
-    volumes:
-      - .:/var/www/html
-    ports:
-      - "5173:5173"
-    command: sh -c "npm install && npm run dev"
-    depends_on:
-      - app
 
   # Queue worker (Laravel Queues)
   queue:
@@ -111,6 +100,14 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
+
+  # Mailpit — dev email preview (UI at http://localhost:8025)
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: secretdrop-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
 
 volumes:
   pgdata:
