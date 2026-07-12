@@ -3,8 +3,6 @@
 use App\Models\Secret;
 use App\Models\User;
 
-uses(\Tests\TestCase::class);
-
 test('create route returns 429 after exceeding the per-minute budget', function () {
     // Verified user so the `verified` middleware does not pre-empt the throttle.
     $user = User::factory()->create(['email_verified_at' => now()]);

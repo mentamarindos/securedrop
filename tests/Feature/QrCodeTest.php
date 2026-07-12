@@ -2,8 +2,6 @@
 
 use App\Services\QrCode;
 
-uses(\Tests\TestCase::class);
-
 test('qr code returns an svg string for a url', function () {
     $url = 'https://example.com/s/abc123#key';
 

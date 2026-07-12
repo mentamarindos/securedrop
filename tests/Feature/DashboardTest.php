@@ -5,8 +5,6 @@ use App\Models\Secret;
 use App\Models\User;
 use Livewire\Livewire;
 
-uses(\Tests\TestCase::class);
-
 test('dashboard shows the authenticated owner\'s secrets', function () {
     $owner = User::factory()->create(['email_verified_at' => now()]);
     $owned = Secret::factory()->count(3)->for($owner, 'owner')->create();
