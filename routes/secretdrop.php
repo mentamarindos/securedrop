@@ -4,7 +4,6 @@ use App\Http\Controllers\FileDownloadController;
 use App\Http\Controllers\FileUploadController;
 use App\Http\Controllers\SecretController;
 use App\Livewire\ApiKeys;
-use App\Livewire\CreateSecret;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,7 +22,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('web')->group(function () {
     // Create — requires an authenticated, verified user. Throttled via the named
     // `create` limiter (20/min/IP, defined in AppServiceProvider — Slice 4).
-    Route::get('/secrets/create', CreateSecret::class)
+    Route::get('/secrets/create', fn () => view('secrets.create'))
         ->middleware(['auth', 'verified', 'throttle:create']);
 
     // Dashboard (authenticated) — Slice 4.

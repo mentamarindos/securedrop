@@ -1,9 +1,20 @@
 @section('title', 'Your secrets')
 
-<div class="max-w-5xl mx-auto px-4 py-8" x-data="{ qrId: null }">
+<div class="max-w-5xl mx-auto px-4 py-8" x-data="{ qrId: null, createOpen: false }"
+     x-init="$wire.on('secret-created', () => { createOpen = false; $wire.$refresh(); })">
     <style>[x-cloak] { display: none !important; }</style>
     {{-- Overview cards --}}
-    <h1 class="text-2xl font-bold text-gray-900 mb-6 dark:text-gray-100">Your Secrets</h1>
+    <div class="mb-6 flex items-center justify-between gap-4">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Your Secrets</h1>
+        <button
+            type="button"
+            @click="createOpen = true"
+            class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition duration-150 ease-out hover:bg-indigo-500 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+        >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Create new secret
+        </button>
+    </div>
 
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
@@ -141,6 +152,24 @@
                 This QR encodes <code>/s/<span x-text="qrId"></span></code>. To make it decryptable, append the
                 <code>#key</code> fragment you hold before sharing (your choice — the server never stores it).
             </p>
+        </div>
+    </div>
+
+    {{-- Create-secret modal: opens the existing create flow inside a modal --}}
+    <div
+        x-cloak
+        x-show="createOpen"
+        x-init="$watch('createOpen', value => { if (value) $nextTick(() => {}) })"
+        @keydown.escape.window="createOpen = false"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+        @click="createOpen = false"
+    >
+        <div class="w-full max-w-5xl max-h-[90vh] overflow-auto rounded-2xl bg-white shadow-2xl dark:bg-slate-900" @click.stop>
+            <div class="mb-2 flex items-center justify-between px-6 pt-5">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">New secret</h2>
+                <button type="button" @click="createOpen = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">✕</button>
+            </div>
+            <livewire:create-secret />
         </div>
     </div>
 </div>
