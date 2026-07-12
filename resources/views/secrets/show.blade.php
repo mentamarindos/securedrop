@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <div>
+    <div class="dark:text-gray-100">
         <h1>Secret</h1>
 
         {{-- Text payload (if any). Only ciphertext + iv are embedded; the
@@ -38,15 +38,11 @@
     </div>
 @endsection
 
-@assets
-    @vite('resources/js/secretdrop/crypto.js')
-    @vite('resources/js/secretdrop/fileCrypto.js')
-@endassets
-
-@script
 <script>
-    import { decryptText, decryptTextFromKeyBytes, base64UrlToBytes } from '{{ Vite::asset('resources/js/secretdrop/crypto.js') }}';
-    import { decryptFileBlob } from '{{ Vite::asset('resources/js/secretdrop/fileCrypto.js') }}';
+    // Crypto modules are bundled into app.js and exposed on `window` (see
+    // resources/js/app.js). Top-level `import` is illegal inside a Livewire script block.
+    const { decryptText, decryptTextFromKeyBytes, base64UrlToBytes } = window.SecretDropCrypto;
+    const { decryptFileBlob } = window.SecretDropFileCrypto;
 
     // Decryption key source (Slice 5):
     //  - Layer-1: the key lives in the URL fragment (#dataKey), stripped before
@@ -88,7 +84,7 @@
 
     if (document.getElementById('file-urls')) {
         const files = JSON.parse(document.getElementById('file-urls').textContent);
-        const keyBytes = dataKey ? base64UrlToBytes(dataKey) : null;
+        const keyBytes = storedKey ? base64UrlToBytes(storedKey) : null;
 
         document.querySelectorAll('#file-list .file-download').forEach((btn) => {
             btn.addEventListener('click', async () => {
@@ -129,4 +125,3 @@
         });
     }
 </script>
-@endscript

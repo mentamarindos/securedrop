@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <div>
+    <div class="dark:text-gray-100">
         <h1>This secret is password protected</h1>
 
         {{-- Slice 5: the browser proves password knowledge with a one-way gate
@@ -20,13 +20,10 @@
     </div>
 @endsection
 
-@assets
-    @vite('resources/js/secretdrop/crypto.js')
-@endassets
-
-@script
 <script>
-    import { deriveGateVerifier, unwrapDataKey } from '{{ Vite::asset('resources/js/secretdrop/crypto.js') }}';
+    // Crypto module is bundled into app.js and exposed on `window` (see
+    // resources/js/app.js). Top-level `import` is illegal inside a Livewire script block.
+    const { deriveGateVerifier, unwrapDataKey } = window.SecretDropCrypto;
 
     const secretId = @json($secret->getKey());
     const salt = @json($secret->salt); // public salt; safe to expose pre-unlock
@@ -72,4 +69,3 @@
         errEl.style.display = 'block';
     });
 </script>
-@endscript
