@@ -1,8 +1,3 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Tailwind v4 ignores darkMode:'class' in tailwind.config.js.
-   Make `dark:` respond to a `.dark` class on an ancestor so the
-   landing-page toggle (which flips `.dark` on <html>) actually works. */
-@custom-variant dark (&:where(.dark, .dark *));

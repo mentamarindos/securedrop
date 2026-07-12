@@ -28,4 +28,10 @@ Route::middleware('auth')->group(function () {
 
     Volt::route('confirm-password', 'pages.auth.confirm-password')
         ->name('password.confirm');
+
+    Route::get('logout', function (\App\Livewire\Actions\Logout $logout) {
+        $logout();
+
+        return redirect('/');
+    })->name('logout');
 });
