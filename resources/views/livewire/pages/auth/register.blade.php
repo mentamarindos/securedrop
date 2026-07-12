@@ -53,6 +53,11 @@ new #[Layout('layouts.guest')] class extends Component
             $user = User::create($validated);
 
             event(new Registered($user));
+            // MustVerifyEmail is intentionally disabled (avoids the verified→guest
+            // redirect loop), so the Registered listener's `instanceof` guard no-ops
+            // and never sends. Send the verification mail directly, mirroring the
+            // /verify-email "resend" action, so it goes out immediately on signup.
+            $user->sendEmailVerificationNotification();
 
             Auth::login($user);
 
@@ -131,7 +136,7 @@ new #[Layout('layouts.guest')] class extends Component
         </div>
 
         <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}" wire:navigate>
+            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:text-gray-400 dark:hover:text-gray-200" href="{{ route('login') }}" wire:navigate>
                 {{ __('Already registered?') }}
             </a>
 
