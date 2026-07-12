@@ -69,6 +69,8 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
+@section('title', 'Set new password')
+
 <div>
     <form wire:submit="resetPassword">
         <!-- Email Address -->

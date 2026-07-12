@@ -24,6 +24,8 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
+@section('title', 'Sign in')
+
 <div>
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />

@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'View secret')
+
 @section('content')
     <div class="dark:text-gray-100">
         <h1>Secret</h1>

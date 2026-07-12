@@ -1,3 +1,5 @@
+@section('title', 'Your secrets')
+
 <div class="max-w-5xl mx-auto px-4 py-8" x-data="{ qrId: null }">
     <style>[x-cloak] { display: none !important; }</style>
     {{-- Overview cards --}}

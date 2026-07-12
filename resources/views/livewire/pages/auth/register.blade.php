@@ -74,6 +74,8 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
+@section('title', 'Create account')
+
 <div>
     <!-- Session Status (e.g. after being redirected here) -->
     <x-auth-session-status class="mb-4" :status="session('status')" />

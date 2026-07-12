@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="SecretDrop is a zero-knowledge, end-to-end encrypted secret sharing service. Share sensitive information that only your recipient can read.">
-    <title>SecretDrop &mdash; Share secrets only your recipient can read</title>
+    <title>Share secrets safely — SecureDrop</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script>
         (function () {

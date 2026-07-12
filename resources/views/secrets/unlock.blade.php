@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Unlock secret')
+
 @section('content')
     <div class="dark:text-gray-100">
         <h1>This secret is password protected</h1>
