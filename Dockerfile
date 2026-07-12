@@ -39,4 +39,8 @@ COPY docker/php-fpm-pool.conf /usr/local/etc/php-fpm.d/www.conf
 COPY docker/Caddyfile /etc/caddy/Caddyfile
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
+# Opcache file cache directory (dev-tuned WSL performance fix)
+RUN mkdir -p /tmp/opcache-file-cache && chmod 777 /tmp/opcache-file-cache
+COPY docker/opcache.ini /usr/local/etc/php/conf.d/99-opcache.ini
+
 WORKDIR /var/www/html
