@@ -31,7 +31,7 @@
         .dark .share-modal-close { color: #94a3b8; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.10); }
         .dark .share-modal-close:hover { color: #f8fafc; background: rgba(255, 255, 255, 0.14); }
         .share-modal-loading, .share-modal-result { display: flex; flex-direction: column; align-items: center; }
-        .share-modal-result.hidden { display: none; }
+        .share-modal-loading.hidden, .share-modal-result.hidden { display: none; }
         .share-modal-spinner {
             width: 2.5rem; height: 2.5rem; border-radius: 999px;
             border: 3px solid rgba(99, 102, 241, 0.20);
