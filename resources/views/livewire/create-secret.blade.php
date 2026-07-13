@@ -1,4 +1,46 @@
 <div class="min-h-[calc(100vh-4rem)] overflow-hidden bg-slate-50 px-4 py-8 sm:px-6 sm:py-12 dark:bg-slate-950">
+    <style>
+        .share-modal { padding: 0; border: 0; background: transparent; max-width: 100%; max-height: 100%; }
+        .share-modal::backdrop { background: rgba(2, 6, 23, 0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+        .share-modal[open] { display: flex; align-items: center; justify-content: center; }
+        .share-modal-backdrop { position: fixed; inset: 0; z-index: -1; }
+        .share-modal-panel {
+            position: relative; width: min(calc(100% - 2rem), 28rem);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.58));
+            -webkit-backdrop-filter: blur(24px) saturate(150%);
+            backdrop-filter: blur(24px) saturate(150%);
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 32px 80px -24px rgba(15, 23, 42, 0.35);
+            padding: 1.75rem;
+        }
+        .dark .share-modal-panel {
+            border-color: rgba(255, 255, 255, 0.12);
+            background: linear-gradient(135deg, rgba(30, 35, 52, 0.72), rgba(13, 17, 28, 0.62));
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 36px 90px -28px rgba(0, 0, 0, 0.65);
+        }
+        .share-modal-close {
+            position: absolute; top: 0.875rem; right: 0.875rem;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 2rem; height: 2rem; border-radius: 999px;
+            color: #64748b; background: rgba(255, 255, 255, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.40);
+            transition: color 150ms ease, background 150ms ease;
+        }
+        .share-modal-close:hover { color: #0f172a; background: rgba(255, 255, 255, 0.85); }
+        .dark .share-modal-close { color: #94a3b8; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.10); }
+        .dark .share-modal-close:hover { color: #f8fafc; background: rgba(255, 255, 255, 0.14); }
+        .share-modal-loading, .share-modal-result { display: flex; flex-direction: column; align-items: center; }
+        .share-modal-result.hidden { display: none; }
+        .share-modal-spinner {
+            width: 2.5rem; height: 2.5rem; border-radius: 999px;
+            border: 3px solid rgba(99, 102, 241, 0.20);
+            border-top-color: rgb(99, 102, 241);
+            animation: share-modal-spin 0.9s linear infinite;
+        }
+        @keyframes share-modal-spin { to { transform: rotate(360deg); } }
+    </style>
+
     <div class="pointer-events-none fixed inset-x-0 top-16 -z-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.14),transparent_68%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(129,140,248,0.18),transparent_68%)]"></div>
 
     <div class="relative z-10 mx-auto max-w-5xl">
@@ -11,26 +53,40 @@
             <p class="mt-3 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300">Write a private note, add files if needed, and choose exactly how long it stays available. Your content is encrypted in this browser before it leaves your device.</p>
         </div>
 
-        @if ($createdId)
-            <section class="mb-6 overflow-hidden rounded-3xl border border-emerald-200/80 bg-emerald-50/80 p-5 shadow-[0_18px_50px_-24px_rgba(5,150,105,0.45)] backdrop-blur-xl dark:border-emerald-400/20 dark:bg-emerald-950/40" id="share-result" role="status">
-                <div class="flex gap-4">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+        {{-- Success modal: opens immediately on submit, shows URL as soon as it is ready --}}
+        <dialog id="share-modal" class="share-modal" aria-labelledby="share-modal-title" aria-modal="true">
+            <div class="share-modal-backdrop" data-close-modal></div>
+            <div class="share-modal-panel">
+                <button type="button" class="share-modal-close" data-close-modal aria-label="Close">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+
+                <div class="share-modal-loading" id="share-modal-loading">
+                    <div class="share-modal-spinner" aria-hidden="true"></div>
+                    <p class="mt-4 text-sm font-medium text-slate-600 dark:text-slate-300">Creating your secure link…</p>
+                </div>
+
+                <div class="share-modal-result hidden" id="share-modal-result">
+                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
+                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
                     </div>
-                    <div class="min-w-0 flex-1">
-                        <h2 class="font-semibold text-emerald-950 dark:text-emerald-100">Your secret is ready to share</h2>
-                        <p class="mt-1 text-sm leading-6 text-emerald-800/80 dark:text-emerald-200/80">Copy this link now. It holds the decryption key after the <code class="rounded bg-emerald-900/10 px-1 py-0.5 text-xs dark:bg-white/10">#</code> and cannot be recovered later.</p>
-                        <div class="mt-4 flex flex-col gap-2 sm:flex-row">
-                            <code class="min-w-0 flex-1 truncate rounded-xl border border-emerald-200 bg-white/80 px-3 py-2.5 font-mono text-sm text-slate-700 dark:border-emerald-400/15 dark:bg-slate-900/80 dark:text-slate-200" id="share-url"></code>
-                            <button type="button" id="copy-share-url" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-150 ease-out hover:bg-emerald-800 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950">
-                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                                <span data-copy-label>Copy link</span>
-                            </button>
-                        </div>
+                    <h2 id="share-modal-title" class="mt-4 text-center text-lg font-semibold text-slate-900 dark:text-white">Your secret is ready</h2>
+                    <p class="mt-1 text-center text-sm text-slate-500 dark:text-slate-400">Copy this link now. It cannot be recovered later.</p>
+                    <div class="mt-5">
+                        <code id="share-modal-url" class="block w-full break-all rounded-xl border border-emerald-200 bg-white/70 px-3 py-2.5 font-mono text-sm text-slate-700 dark:border-emerald-400/15 dark:bg-slate-900/70 dark:text-slate-200"></code>
+                    </div>
+                    <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+                        <button type="button" id="share-modal-copy" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-150 ease-out hover:bg-emerald-800 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            <span data-copy-label>Copy link</span>
+                        </button>
+                        <a href="{{ route('dashboard') }}" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition duration-150 ease-out hover:bg-slate-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:ring-offset-slate-900">
+                            Go to dashboard
+                        </a>
                     </div>
                 </div>
-            </section>
-        @endif
+            </div>
+        </dialog>
 
         <form wire:submit.prevent="save" id="create-form" class="overflow-hidden rounded-[1.75rem] border border-white/80 bg-white/80 shadow-[0_24px_70px_-30px_rgba(15,23,42,0.28)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/80">
             <div class="grid lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -148,6 +204,32 @@
         const submitBtn = document.getElementById('create-submit');
         const errorBox = document.getElementById('create-error');
 
+        const shareModal = document.getElementById('share-modal');
+        const shareModalLoading = document.getElementById('share-modal-loading');
+        const shareModalResult = document.getElementById('share-modal-result');
+        const shareModalUrl = document.getElementById('share-modal-url');
+        const shareModalCopy = document.getElementById('share-modal-copy');
+
+        function openShareModal() {
+            if (!shareModal) return;
+            shareModalLoading.classList.remove('hidden');
+            shareModalResult.classList.add('hidden');
+            shareModal.showModal();
+        }
+        function showShareUrl(url) {
+            if (shareModalUrl) shareModalUrl.textContent = url;
+            if (shareModalLoading) shareModalLoading.classList.add('hidden');
+            if (shareModalResult) shareModalResult.classList.remove('hidden');
+        }
+        function closeShareModal() {
+            if (shareModal) shareModal.close();
+        }
+        document.querySelectorAll('[data-close-modal]').forEach((el) => {
+            el.addEventListener('click', (event) => {
+                if (event.target === el) closeShareModal();
+            });
+        });
+
         function showError(message) {
             if (errorBox) { errorBox.textContent = message; errorBox.classList.remove('hidden'); }
             else { alert(message); }
@@ -188,9 +270,10 @@
         async function sdEncryptAndSave(wire) {
             clearError();
             setLoading(true);
+            openShareModal();
             try {
                 const plaintext = document.getElementById('secret-text').value;
-                if (!plaintext) { showError('Enter a secret to share.'); return; }
+                if (!plaintext) { showError('Enter a secret to share.'); closeShareModal(); return; }
                 const password = document.getElementById('secret-password').value;
                 let result;
                 if (password) {
@@ -206,13 +289,12 @@
                 const createdId = wire.createdId;
                 if (createdId) {
                     const url = lastDataKey ? buildShareUrl(createdId, lastDataKey) : `${location.origin}/s/${createdId}`;
-                    const box = document.getElementById('share-result');
-                    const output = document.getElementById('share-url');
-                    if (box && output) { output.textContent = url; box.classList.remove('hidden'); }
+                    showShareUrl(url);
                 }
             } catch (err) {
                 console.error(err);
                 showError('Could not create the secure link: ' + (err && err.message ? err.message : err));
+                closeShareModal();
             } finally {
                 setLoading(false);
             }
@@ -221,6 +303,7 @@
         async function sdUploadWithFiles(wire) {
             clearError();
             setLoading(true);
+            openShareModal();
             try {
                 const text = document.getElementById('secret-text').value || null;
                 progress.classList.remove('hidden');
@@ -229,11 +312,11 @@
                     params: { title: $wire.title || null, password: document.getElementById('secret-password').value || null, expiration: $wire.expiration, maxViews: $wire.maxViews, burnAfterRead: $wire.burnAfterRead, burnAfterDownload: $wire.burnAfterDownload },
                     onFileProgress: (index, value) => { const bar = document.getElementById(`file-progress-${index}`); if (bar) { bar.classList.remove('hidden'); bar.value = Math.round(value * 100); } }, onStatus: () => {},
                 });
-                const box = document.getElementById('share-result'); const output = document.getElementById('share-url');
-                if (box && output) { output.textContent = shareUrl; box.classList.remove('hidden'); }
+                showShareUrl(shareUrl);
             } catch (err) {
                 console.error(err);
                 showError('Could not upload the secret: ' + (err && err.message ? err.message : err));
+                closeShareModal();
             } finally {
                 setLoading(false);
                 progress.classList.add('hidden');
@@ -241,15 +324,21 @@
         }
 
         submitBtn.addEventListener('click', () => selectedFiles.length > 0 ? sdUploadWithFiles($wire) : sdEncryptAndSave($wire));
-        document.getElementById('copy-share-url')?.addEventListener('click', async (event) => { await navigator.clipboard.writeText(document.getElementById('share-url').textContent); const label = event.currentTarget.querySelector('[data-copy-label]'); label.textContent = 'Copied'; setTimeout(() => label.textContent = 'Copy link', 1800); });
+        shareModalCopy?.addEventListener('click', async () => {
+            const url = shareModalUrl?.textContent;
+            if (!url) return;
+            await navigator.clipboard.writeText(url);
+            const label = shareModalCopy.querySelector('[data-copy-label]');
+            if (label) label.textContent = 'Copied!';
+            setTimeout(() => { if (label) label.textContent = 'Copy link'; }, 1800);
+        });
         $wire.on('secret-created', (event) => {
             // Livewire may pass the payload directly or wrapped in event.detail.
             const payload = (event && event.detail) ? event.detail : event;
             const id = payload && payload.id ? payload.id : null;
-            if (! id) return;
+            if (!id) return;
             const url = lastDataKey ? buildShareUrl(id, lastDataKey) : `${location.origin}/s/${id}`;
-            const box = document.getElementById('share-result'); const output = document.getElementById('share-url');
-            if (box && output) { output.textContent = url; box.classList.remove('hidden'); }
+            showShareUrl(url);
         });
     })();
 </script>
