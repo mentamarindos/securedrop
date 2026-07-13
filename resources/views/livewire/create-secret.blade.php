@@ -289,8 +289,9 @@
                 } else { result = await encryptText(plaintext); lastDataKey = result.dataKey; }
                 $wire.ciphertext = result.ciphertext;
                 $wire.iv = result.iv;
-                if (window.console) console.log('[SecretDrop] calling wire.save()');
+                if (window.console) { console.log('[SecretDrop] calling wire.save()'); window.__sdSaveStart = performance.now(); }
                 await wire.save();
+                if (window.console && window.__sdSaveStart) console.log('[SecretDrop] wire.save() took', Math.round(performance.now() - window.__sdSaveStart), 'ms');
 
                 // Populate the share URL immediately after save. For Layer-1 the fragment key
                 // never reaches the server, so the client must build the URL here.
