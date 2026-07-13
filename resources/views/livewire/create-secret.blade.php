@@ -200,6 +200,16 @@
                 } else { result = await encryptText(plaintext); lastDataKey = result.dataKey; }
                 await wire.set('ciphertext', result.ciphertext); await wire.set('iv', result.iv);
                 await wire.save();
+
+                // Populate the share URL immediately after save. For Layer-1 the fragment key
+                // never reaches the server, so the client must build the URL here.
+                const createdId = wire.createdId;
+                if (createdId) {
+                    const url = lastDataKey ? buildShareUrl(createdId, lastDataKey) : `${location.origin}/s/${createdId}`;
+                    const box = document.getElementById('share-result');
+                    const output = document.getElementById('share-url');
+                    if (box && output) { output.textContent = url; box.classList.remove('hidden'); }
+                }
             } catch (err) {
                 console.error(err);
                 showError('Could not create the secure link: ' + (err && err.message ? err.message : err));
@@ -233,7 +243,11 @@
         submitBtn.addEventListener('click', () => selectedFiles.length > 0 ? sdUploadWithFiles($wire) : sdEncryptAndSave($wire));
         document.getElementById('copy-share-url')?.addEventListener('click', async (event) => { await navigator.clipboard.writeText(document.getElementById('share-url').textContent); const label = event.currentTarget.querySelector('[data-copy-label]'); label.textContent = 'Copied'; setTimeout(() => label.textContent = 'Copy link', 1800); });
         $wire.on('secret-created', (event) => {
-            const id = event.detail.id; const url = lastDataKey ? buildShareUrl(id, lastDataKey) : `${location.origin}/s/${id}`;
+            // Livewire may pass the payload directly or wrapped in event.detail.
+            const payload = (event && event.detail) ? event.detail : event;
+            const id = payload && payload.id ? payload.id : null;
+            if (! id) return;
+            const url = lastDataKey ? buildShareUrl(id, lastDataKey) : `${location.origin}/s/${id}`;
             const box = document.getElementById('share-result'); const output = document.getElementById('share-url');
             if (box && output) { output.textContent = url; box.classList.remove('hidden'); }
         });

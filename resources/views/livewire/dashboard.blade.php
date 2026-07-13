@@ -86,11 +86,18 @@
                                      server-side (zero-knowledge). Tell recipients to append it. --}}
                                 <button
                                     type="button"
-                                    x-data="{}"
-                                    x-on:click="navigator.clipboard.writeText('{{ url('/s/'.$secret->id) }}')"
-                                    class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+                                    x-data="{ copied: false }"
+                                    x-on:click="navigator.clipboard.writeText('{{ url('/s/'.$secret->id) }}').then(() => { copied = true; setTimeout(() => copied = false, 1500); })"
+                                    class="inline-flex items-center gap-1 rounded border px-2 py-1 text-xs transition-colors duration-150"
+                                    :class="copied
+                                        ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700/60 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                        : 'border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700'"
                                     title="Copies /s/{{ $secret->id }} — append the #key from creation time"
-                                >Copy Link</button>
+                                >
+                                    <svg x-show="!copied" class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+                                    <svg x-show="copied" class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                                    <span x-text="copied ? 'Copied!' : 'Copy Link'"></span>
+                                </button>
 
                                 <button
                                     type="button"
