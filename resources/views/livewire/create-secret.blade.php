@@ -265,7 +265,23 @@
             });
         }
 
-        function addFiles(fileObjs) { for (const file of fileObjs) selectedFiles.push(file); renderFileList(); }
+        // Max encrypted-blob bytes from server config; the original file must be
+        // smaller by ~64 bytes for AES-GCM IV + tag overhead.
+        const MAX_FILE_BYTES = {{ config('secretdrop.file_max_size') }};
+        const MAX_ORIGINAL_BYTES = MAX_FILE_BYTES - 64;
+        const MAX_FILE_MB = Math.round(MAX_ORIGINAL_BYTES / (1024 * 1024) * 10) / 10;
+
+        function addFiles(fileObjs) {
+            clearError();
+            for (const file of fileObjs) {
+                if (file.size > MAX_ORIGINAL_BYTES) {
+                    showError(`"${file.name}" excede el límite de ${MAX_FILE_MB} MB por archivo.`);
+                    continue;
+                }
+                selectedFiles.push(file);
+            }
+            renderFileList();
+        }
         dropArea.addEventListener('click', () => fileInput.click());
         dropArea.addEventListener('dragover', (event) => { event.preventDefault(); dropArea.classList.add('border-indigo-500', 'bg-indigo-50'); });
         dropArea.addEventListener('dragleave', () => dropArea.classList.remove('border-indigo-500', 'bg-indigo-50'));
@@ -321,7 +337,7 @@
                 const { shareUrl } = await uploadSecret({
                     files: selectedFiles, text,
                     params: { title: $wire.title || null, password: document.getElementById('secret-password').value || null, expiration: $wire.expiration, maxViews: $wire.maxViews, burnAfterRead: $wire.burnAfterRead, burnAfterDownload: $wire.burnAfterDownload },
-                    onFileProgress: (index, value) => { const bar = document.getElementById(`file-progress-${index}`); if (bar) { bar.classList.remove('hidden'); bar.value = Math.round(value * 100); } }, onStatus: () => {},
+                    onFileProgress: (index, value) => { const bar = document.getElementById(`file-progress-${index}`); if (bar) { bar.classList.remove('hidden'); bar.value = Math.round(value * 100); } }, onStatus: () => {}, maxFileBytes: MAX_FILE_BYTES,
                 });
                 showShareUrl(shareUrl);
             } catch (err) {

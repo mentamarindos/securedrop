@@ -15,7 +15,7 @@ return [
      * ciphertext), in bytes. The client encrypts locally and uploads the blob;
      * the server never sees the plaintext, so this bounds stored ciphertext.
      */
-    'file_max_size' => 25 * 1024 * 1024, // 25 MB
+    'file_max_size' => env('SECRETDROP_FILE_MAX_SIZE', 5 * 1024 * 1024),
 
     /*
      * Maximum number of files attached to a single secret.

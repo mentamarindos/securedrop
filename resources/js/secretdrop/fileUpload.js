@@ -88,9 +88,19 @@ async function getJson(url) {
  * @param {(message: string) => void} [opts.onStatus]
  * @returns {Promise<{ id: string, dataKey: string, shareUrl: string }>}
  */
-export async function uploadSecret({ files, text, params, onFileProgress, onStatus }) {
+export async function uploadSecret({ files, text, params, onFileProgress, onStatus, maxFileBytes }) {
   if (!files || files.length === 0) {
     throw new Error('At least one file is required for an upload session.');
+  }
+
+  // Client-side size gate before spending any upload effort.
+  // The encrypted blob includes IV(12) + GCM tag(~16) overhead, so the original
+  // file must be smaller than the server's max blob size.
+  const safeMax = (maxFileBytes || 5 * 1024 * 1024) - 64;
+  for (const file of files) {
+    if (file.size > safeMax) {
+      throw new Error(`"${file.name}" exceeds the ${Math.round(safeMax / (1024 * 1024) * 10) / 10} MB file size limit.`);
+    }
   }
 
   // One Layer-1 dataKey for ALL files (and optional text). Never sent to server.
