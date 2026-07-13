@@ -282,10 +282,13 @@
                 let result;
                 if (password) {
                     result = await encryptTextWithPassword(plaintext, password); lastDataKey = null;
-                    await wire.set('wrapped_key', result.wrapped_key); await wire.set('wrap_iv', result.wrap_iv);
-                    await wire.set('salt', result.salt); await wire.set('password_hash', result.password_hash);
+                    $wire.wrapped_key = result.wrapped_key;
+                    $wire.wrap_iv = result.wrap_iv;
+                    $wire.salt = result.salt;
+                    $wire.password_hash = result.password_hash;
                 } else { result = await encryptText(plaintext); lastDataKey = result.dataKey; }
-                await wire.set('ciphertext', result.ciphertext); await wire.set('iv', result.iv);
+                $wire.ciphertext = result.ciphertext;
+                $wire.iv = result.iv;
                 if (window.console) console.log('[SecretDrop] calling wire.save()');
                 await wire.save();
 
