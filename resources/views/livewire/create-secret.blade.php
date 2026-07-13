@@ -53,8 +53,9 @@
             <p class="mt-3 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300">Write a private note, add files if needed, and choose exactly how long it stays available. Your content is encrypted in this browser before it leaves your device.</p>
         </div>
 
-        {{-- Success modal: opens immediately on submit, shows URL as soon as it is ready --}}
-        <dialog id="share-modal" class="share-modal" aria-labelledby="share-modal-title" aria-modal="true">
+        {{-- Success modal: opens immediately on submit, shows URL as soon as it is ready.
+             wire:ignore keeps the dialog in the top layer across Livewire re-renders. --}}
+        <dialog id="share-modal" class="share-modal" aria-labelledby="share-modal-title" aria-modal="true" wire:ignore>
             <div class="share-modal-backdrop" data-close-modal></div>
             <div class="share-modal-panel">
                 <button type="button" class="share-modal-close" data-close-modal aria-label="Close">
@@ -215,14 +216,17 @@
             shareModalLoading.classList.remove('hidden');
             shareModalResult.classList.add('hidden');
             shareModal.showModal();
+            if (window.console) console.log('[SecretDrop] modal opened');
         }
         function showShareUrl(url) {
+            if (window.console) console.log('[SecretDrop] showing URL', url);
             if (shareModalUrl) shareModalUrl.textContent = url;
             if (shareModalLoading) shareModalLoading.classList.add('hidden');
             if (shareModalResult) shareModalResult.classList.remove('hidden');
         }
         function closeShareModal() {
             if (shareModal) shareModal.close();
+            if (window.console) console.log('[SecretDrop] modal closed');
         }
         document.querySelectorAll('[data-close-modal]').forEach((el) => {
             el.addEventListener('click', (event) => {
@@ -282,17 +286,19 @@
                     await wire.set('salt', result.salt); await wire.set('password_hash', result.password_hash);
                 } else { result = await encryptText(plaintext); lastDataKey = result.dataKey; }
                 await wire.set('ciphertext', result.ciphertext); await wire.set('iv', result.iv);
+                if (window.console) console.log('[SecretDrop] calling wire.save()');
                 await wire.save();
 
                 // Populate the share URL immediately after save. For Layer-1 the fragment key
                 // never reaches the server, so the client must build the URL here.
                 const createdId = wire.createdId;
+                if (window.console) console.log('[SecretDrop] createdId after save', createdId);
                 if (createdId) {
                     const url = lastDataKey ? buildShareUrl(createdId, lastDataKey) : `${location.origin}/s/${createdId}`;
                     showShareUrl(url);
                 }
             } catch (err) {
-                console.error(err);
+                console.error('[SecretDrop] save error', err);
                 showError('Could not create the secure link: ' + (err && err.message ? err.message : err));
                 closeShareModal();
             } finally {
@@ -333,6 +339,7 @@
             setTimeout(() => { if (label) label.textContent = 'Copy link'; }, 1800);
         });
         $wire.on('secret-created', (event) => {
+            if (window.console) console.log('[SecretDrop] secret-created event', event);
             // Livewire may pass the payload directly or wrapped in event.detail.
             const payload = (event && event.detail) ? event.detail : event;
             const id = payload && payload.id ? payload.id : null;
