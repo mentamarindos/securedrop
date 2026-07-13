@@ -228,10 +228,11 @@
             if (shareModal) shareModal.close();
             if (window.console) console.log('[SecretDrop] modal closed');
         }
-        document.querySelectorAll('[data-close-modal]').forEach((el) => {
-            el.addEventListener('click', (event) => {
-                if (event.target === el) closeShareModal();
-            });
+        // Close button: close when the button (or its icon) is clicked.
+        document.querySelector('.share-modal-close')?.addEventListener('click', () => closeShareModal());
+        // Backdrop: close only when the backdrop itself is clicked, not the panel.
+        document.querySelector('.share-modal-backdrop')?.addEventListener('click', (event) => {
+            if (event.target === event.currentTarget) closeShareModal();
         });
 
         function showError(message) {
